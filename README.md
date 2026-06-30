@@ -22,7 +22,7 @@ To drive the same UI with a real model, add a key:
 
 ```bash
 cp .env.example .env.local
-# edit .env.local: ANTHROPIC_API_KEY=sk-ant-...
+# edit .env.local: OPENROUTER_API_KEY=sk-or-...
 npm run dev
 ```
 
@@ -65,4 +65,4 @@ The investigation flow:
 
 ## Stack
 
-Next.js 15 · React 19 · Vercel AI SDK 5 (`ai`, `@ai-sdk/anthropic`) · Zod.
+Next.js 15 · React 19 · Vercel AI SDK 5 (`ai`, `@ai-sdk/openai`) · Zod.

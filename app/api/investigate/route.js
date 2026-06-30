@@ -1,5 +1,5 @@
 import { streamText, generateObject, stepCountIs } from 'ai';
-import { anthropic } from '@ai-sdk/anthropic';
+import { createOpenAI } from '@ai-sdk/openai';
 import { socTools } from '@/lib/tools';
 import { verdictSchema } from '@/lib/verdict-schema';
 import { getMockScript } from '@/lib/mock-data';
@@ -7,7 +7,11 @@ import { getMockScript } from '@/lib/mock-data';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-const MODEL = process.env.SENTINEL_MODEL || 'claude-sonnet-4-6';
+const MODEL = process.env.SENTINEL_MODEL || 'anthropic/claude-sonnet-4';
+const openrouter = createOpenAI({
+  apiKey: process.env.OPENROUTER_API_KEY,
+  baseURL: 'https://openrouter.ai/api/v1',
+});
 
 const SYSTEM_PROMPT = `You are Sentinel, a Tier-1 SOC analyst agent.
 Investigate the alert by calling tools to gather evidence BEFORE reaching a verdict.
@@ -20,7 +24,7 @@ function line(obj) {
 
 export async function POST(req) {
   const { alert, coaching } = await req.json();
-  const hasKey = Boolean(process.env.ANTHROPIC_API_KEY);
+  const hasKey = Boolean(process.env.OPENROUTER_API_KEY);
   const encoder = new TextEncoder();
 
   const stream = new ReadableStream({
@@ -56,7 +60,7 @@ async function runAgent({ alert, coaching, send }) {
   const system = coaching ? `${SYSTEM_PROMPT}\n\nAnalyst guidance: ${coaching}` : SYSTEM_PROMPT;
 
   const result = streamText({
-    model: anthropic(MODEL),
+    model: openrouter(MODEL),
     system,
     prompt: `Investigate this security alert and reach a verdict.\n\n${JSON.stringify(alert, null, 2)}`,
     tools: socTools,
@@ -106,7 +110,7 @@ async function runAgent({ alert, coaching, send }) {
   // Final structured verdict from the accumulated investigation.
   const notes = await result.text;
   const { object } = await generateObject({
-    model: anthropic(MODEL),
+    model: openrouter(MODEL),
     schema: verdictSchema,
     prompt:
       `Produce the final triage verdict for this SOC investigation.\n\n` +

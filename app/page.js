@@ -166,8 +166,8 @@ export default function Dashboard() {
       <p className="footnote">
         Investigations run through the Vercel AI SDK tool-calling loop
         (<code>streamText</code> + <code>stopWhen: stepCountIs(8)</code>). Without
-        an <code>ANTHROPIC_API_KEY</code> the app runs scripted mock investigations;
-        set the key in <code>.env.local</code> to drive the same UI with Claude.
+        an <code>OPENROUTER_API_KEY</code> the app runs scripted mock investigations;
+        set the key in <code>.env.local</code> to drive the same UI with a live model.
       </p>
     </div>
   );
